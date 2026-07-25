@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>THE SYSTEM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+
+<!-- iOS "Add to Home Screen" support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="THE SYSTEM">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#060912">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23060912'/%3E%3Crect x='6' y='6' width='168' height='168' rx='32' fill='none' stroke='%234d9fff' stroke-width='3'/%3E%3Ctext x='90' y='112' font-family='Georgia,serif' font-size='90' font-weight='900' fill='%234d9fff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg: #060912;
+  --bg-panel: #0b1120;
+  --bg-panel-2: #0e1526;
+  --border: #1c2a4a;
+  --border-bright: #3d6bd6;
+  --blue: #4d9fff;
+  --blue-dim: #2a5ba8;
+  --violet: #8a6bff;
+  --gold: #ffbe4d;
+  --red: #ff3b5c;
+  --green: #3ddc84;
+  --text: #d9e2f7;
+  --text-dim: #6b7aa1;
+  --text-bright: #f2f6ff;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+
+body{
+  background: radial-gradient(ellipse at 50% 0%, #0c1630 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  padding: calc(28px + env(safe-area-inset-top)) 16px calc(80px + env(safe-area-inset-bottom));
+  position: relative;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body::before{
+  content:'';
+  position: fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(77,159,255,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77,159,255,0.035) 1px, transparent 1px);
+  background-size: 34px 34px;
+  pointer-events:none;
+  z-index:0;
+}
+
+.wrap{ max-width: 780px; margin: 0 auto; position:relative; z-index:1; }
+
+/* HEADER */
+.header{ text-align:center; margin-bottom: 26px; }
+.header .eyebrow{
+  font-family:'Orbitron', sans-serif; font-size:11px; letter-spacing: 6px;
+  color: var(--blue-dim); text-transform:uppercase;
+}
+.header h1{
+  font-family:'Orbitron', sans-serif; font-weight:900; font-size: 30px;
+  letter-spacing: 4px; color: var(--text-bright);
+  text-shadow: 0 0 18px rgba(77,159,255,0.55), 0 0 40px rgba(77,159,255,0.25);
+  margin-top: 4px;
+}
+
+/* PANEL */
+.panel{
+  background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-panel-2) 100%);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(77,159,255,0.03), 0 12px 30px -18px rgba(0,0,0,0.7);
+}
+.panel::before{
+  content:''; position:absolute; top:-1px; left:16px; right:16px; height:1px;
+  background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+  opacity:.6;
+}
+.panel-title{
+  font-family:'Orbitron', sans-serif; font-size: 12px; letter-spacing:3px;
+  color: var(--blue); text-transform:uppercase; margin-bottom:14px;
+  display:flex; align-items:center; gap:10px;
+}
+.panel-title::after{ content:''; flex:1; height:1px; background: var(--border); }
+
+/* STATUS */
+.status-top{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:16px; flex-wrap:wrap; gap:10px;}
+.player-name{ font-family:'Orbitron', sans-serif; font-size:19px; color:var(--text-bright); letter-spacing:1px;}
+.player-sub{ font-size:13px; color:var(--text-dim); margin-top:2px; letter-spacing:1px;}
+.rank-badge{
+  font-family:'Orbitron', sans-serif; font-weight:900; font-size:26px;
+  color: var(--gold); border:2px solid var(--gold); border-radius:8px;
+  width:52px; height:52px; display:flex; align-items:center; justify-content:center;
+  text-shadow:0 0 12px rgba(255,190,77,0.7); box-shadow: 0 0 16px rgba(255,190,77,0.25) inset;
+}
+
+.stat-row{ display:flex; justify-content:space-between; font-size:14px; margin-bottom:6px; letter-spacing:.5px;}
+.stat-row .label{ color: var(--text-dim); }
+.bar{
+  height: 14px; background: #060a15; border:1px solid var(--border);
+  border-radius: 3px; overflow:hidden; margin-bottom:16px; position:relative;
+}
+.bar-fill{ height:100%; border-radius:2px; transition: width .5s ease; position:relative; }
+.bar-fill.exp{ background: linear-gradient(90deg, var(--blue-dim), var(--blue)); box-shadow: 0 0 10px rgba(77,159,255,0.7);}
+.bar-fill.hp{ background: linear-gradient(90deg, #b0234a, var(--red)); box-shadow: 0 0 10px rgba(255,59,92,0.6);}
+.bar-fill::after{
+  content:''; position:absolute; inset:0;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 8px);
+}
+
+.stat-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-top:4px;}
+.mini-stat{ background:#060a15; border:1px solid var(--border); border-radius:6px; padding:10px; text-align:center;}
+.mini-stat .v{ font-family:'Orbitron',sans-serif; font-size:18px; color:var(--text-bright);}
+.mini-stat .l{ font-size:11px; color:var(--text-dim); letter-spacing:2px; text-transform:uppercase; margin-top:2px;}
+
+/* QUESTS */
+.quest-list{ display:flex; flex-direction:column; gap:8px; margin-bottom: 14px;}
+.quest{
+  display:flex; align-items:center; gap:12px;
+  background:#060a15; border:1px solid var(--border); border-radius:7px;
+  padding: 11px 13px; transition: border-color .2s, opacity .2s;
+}
+.quest.done{ opacity:.45; }
+.quest.done .qname{ text-decoration: line-through; }
+.check{
+  width:22px; height:22px; border:2px solid var(--blue-dim); border-radius:5px;
+  flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition: all .15s;
+}
+.check:hover{ border-color: var(--blue); box-shadow: 0 0 8px rgba(77,159,255,0.4);}
+.check.checked{ background: var(--blue); border-color: var(--blue); }
+.check.checked::after{ content:'✓'; color:#04070d; font-weight:700; font-size:14px; }
+.qname{ flex:1; font-size:15.5px; color: var(--text-bright); letter-spacing:.3px;}
+.qexp{ font-family:'Orbitron',sans-serif; font-size:12px; color: var(--gold); white-space:nowrap;}
+.qdel{
+  background:none; border:none; color: var(--text-dim); cursor:pointer; font-size:16px;
+  padding:2px 6px; border-radius:4px; transition: color .15s;
+}
+.qdel:hover{ color: var(--red); }
+
+.empty-note{ text-align:center; color: var(--text-dim); font-size:14px; padding: 18px 0; letter-spacing:.5px;}
+
+.add-quest{ display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;}
+.add-quest input{
+  background:#060a15; border:1px solid var(--border); color:var(--text-bright);
+  border-radius:6px; padding:10px 12px; font-family:'Rajdhani',sans-serif; font-size:14px;
+  outline:none;
+}
+.add-quest input:focus{ border-color: var(--blue-dim); }
+.add-quest input.qname-input{ flex:1; min-width:140px; }
+.add-quest input.qexp-input{ width:90px; }
+.add-quest input.qtime-input{ width:90px; }
+.qtime{ font-family:'Orbitron',sans-serif; font-size:11px; color: var(--violet); white-space:nowrap; border:1px solid #3a2f6b; border-radius:4px; padding:3px 7px; }
+.quest-meta{ display:flex; align-items:center; gap:8px; }
+.time-summary{ text-align:right; font-size:12.5px; color: var(--text-dim); letter-spacing:.5px; margin: -6px 0 12px; }
+.time-summary span{ color: var(--violet); }
+.btn{
+  font-family:'Orbitron',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase;
+  border-radius:6px; padding:10px 16px; cursor:pointer; border:1px solid var(--border-bright);
+  background: linear-gradient(180deg, rgba(77,159,255,0.18), rgba(77,159,255,0.06));
+  color: var(--blue); transition: all .15s;
+}
+.btn:hover{ background: linear-gradient(180deg, rgba(77,159,255,0.3), rgba(77,159,255,0.12)); box-shadow:0 0 14px rgba(77,159,255,0.3);}
+.btn:disabled{ opacity:.35; cursor:not-allowed; }
+.btn.danger{ border-color:#7a2338; color: var(--red); background: linear-gradient(180deg, rgba(255,59,92,0.15), rgba(255,59,92,0.05)); }
+.btn.danger:hover{ box-shadow:0 0 14px rgba(255,59,92,0.3); background: linear-gradient(180deg, rgba(255,59,92,0.25), rgba(255,59,92,0.08));}
+.btn.gold{ border-color:#8a6420; color: var(--gold); background: linear-gradient(180deg, rgba(255,190,77,0.16), rgba(255,190,77,0.05)); }
+.btn.gold:hover{ box-shadow:0 0 14px rgba(255,190,77,0.3); }
+.btn.full{ width:100%; margin-top:10px; padding:13px; }
+
+/* MAIN QUEST (LONG-TERM GOAL) */
+.panel.main-quest{ border-color:#5a4319; box-shadow: 0 0 0 1px rgba(255,190,77,0.08), 0 0 26px -10px rgba(255,190,77,0.35); }
+.panel.main-quest .panel-title{ color: var(--gold); }
+.panel.main-quest .panel-title::after{ background: linear-gradient(90deg, transparent, #8a6420, transparent); }
+.goal-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+.goal-card{
+  background:#0d0a04; border:1px solid #3d2f10; border-radius:8px; padding:13px 14px;
+}
+.goal-text{ font-size:15.5px; color:var(--text-bright); line-height:1.5; padding:2px; letter-spacing:.3px; }
+.goal-actions{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.goal-actions .btn{ padding:8px 13px; font-size:11px; }
+.goal-error{ font-size:12.5px; color:var(--red); margin-top:10px; letter-spacing:.3px; }
+.goal-limit-note{ text-align:center; color: var(--text-dim); font-size:13px; padding:10px 0 2px; letter-spacing:.4px; }
+
+/* PENALTY PANEL */
+.panel.penalty{ border-color:#5a1b30; box-shadow: 0 0 0 1px rgba(255,59,92,0.08), 0 0 26px -8px rgba(255,59,92,0.35); }
+.panel.penalty .panel-title{ color: var(--red); }
+.panel.penalty .panel-title::after{ background: linear-gradient(90deg, transparent, #7a2338, transparent); }
+.penalty-warn{ font-size:13.5px; color:#ff9db0; margin-bottom:12px; line-height:1.5; letter-spacing:.3px;}
+
+/* FOOTER ACTIONS */
+.footer-row{ display:flex; gap:10px; }
+.footer-row .btn{ flex:1; }
+
+/* SYSTEM MODAL */
+.modal-overlay{
+  position:fixed; inset:0; background: rgba(3,5,10,0.75); backdrop-filter: blur(3px);
+  display:flex; align-items:center; justify-content:center; z-index:50;
+  opacity:0; pointer-events:none; transition: opacity .25s;
+}
+.modal-overlay.show{ opacity:1; pointer-events:all; }
+.modal{
+  width:min(420px, 88vw); background: linear-gradient(180deg, #0c1730, #060a15);
+  border: 1px solid var(--border-bright); border-radius:12px; padding: 30px 26px;
+  text-align:center; position:relative;
+  box-shadow: 0 0 0 1px rgba(77,159,255,0.15), 0 0 60px rgba(77,159,255,0.35);
+  transform: scale(.92); transition: transform .25s;
+}
+.modal-overlay.show .modal{ transform: scale(1); }
+.modal.penalty-modal{ border-color:#7a2338; box-shadow: 0 0 0 1px rgba(255,59,92,0.2), 0 0 60px rgba(255,59,92,0.35); }
+.modal .tag{ font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:5px; color: var(--blue); text-transform:uppercase; }
+.modal.penalty-modal .tag{ color: var(--red); }
+.modal h2{
+  font-family:'Orbitron',sans-serif; font-size: 26px; margin: 10px 0 14px; color: var(--text-bright);
+  text-shadow: 0 0 16px rgba(77,159,255,0.6);
+}
+.modal.penalty-modal h2{ text-shadow: 0 0 16px rgba(255,59,92,0.6); }
+.modal p{ font-size:15px; color: var(--text); line-height:1.6; margin-bottom:18px; }
+.modal .btn{ min-width:140px; }
+
+@media (max-width:480px){
+  .header h1{ font-size:22px; letter-spacing:2px; }
+  .rank-badge{ width:44px; height:44px; font-size:21px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="eyebrow">The System</div>
+    <h1>HUNTER STATUS WINDOW</h1>
+  </div>
+
+  <!-- MAIN QUEST / LONG-TERM GOALS -->
+  <div class="panel main-quest" id="goalPanel">
+    <div class="panel-title">⭐ Main Quests</div>
+    <div class="goal-list" id="goalsContainer"></div>
+    <div class="add-quest" id="goalInputRow">
+      <input type="text" id="goalInput" class="qname-input" placeholder="e.g. Become a software engineer, run a marathon..." maxlength="120">
+      <button class="btn gold" id="saveGoalBtn">+ Add Main Quest</button>
+    </div>
+    <div class="goal-limit-note" id="goalLimitNote" style="display:none;">Maximum of 5 main quests reached. Delete one to add another.</div>
+  </div>
+
+  <!-- STATUS PANEL -->
+  <div class="panel">
+    <div class="panel-title">Status</div>
+    <div class="status-top">
+      <div>
+        <div class="player-name" id="playerName">Player</div>
+        <div class="player-sub" id="playerSub">Level 1 · E-Rank Hunter</div>
+      </div>
+      <div class="rank-badge" id="rankBadge">E</div>
+    </div>
+
+    <div class="stat-row"><span class="label">EXP</span><span id="expText">0 / 100</span></div>
+    <div class="bar"><div class="bar-fill exp" id="expBar" style="width:0%"></div></div>
+
+    <div class="stat-row"><span class="label">HP</span><span id="hpText">100 / 100</span></div>
+    <div class="bar"><div class="bar-fill hp" id="hpBar" style="width:100%"></div></div>
+
+    <div class="stat-grid">
+      <div class="mini-stat"><div class="v" id="statLevel">1</div><div class="l">Level</div></div>
+      <div class="mini-stat"><div class="v" id="statStreak">0</div><div class="l">Streak</div></div>
+      <div class="mini-stat"><div class="v" id="statCleared">0</div><div class="l">Quests Done</div></div>
+    </div>
+  </div>
+
+  <!-- DAILY QUESTS -->
+  <div class="panel">
+    <div class="panel-title">Daily Quest Log</div>
+    <div class="time-summary" id="timeSummary" style="display:none;">Time allocated today: <span id="timeSummaryVal">0m</span></div>
+    <div class="quest-list" id="questList"></div>
+    <div class="add-quest">
+      <input type="text" id="newQuestName" class="qname-input" placeholder="New quest name..." maxlength="60">
+      <input type="number" id="newQuestExp" class="qexp-input" placeholder="EXP" min="1" max="500" value="10">
+      <input type="number" id="newQuestTime" class="qtime-input" placeholder="Minutes" min="1" max="600">
+      <button class="btn" id="addQuestBtn">+ Add</button>
+    </div>
+    <button class="btn full gold" id="endDayBtn">⚔ Close Out The Day</button>
+  </div>
+
+  <!-- PENALTY PANEL (hidden unless active) -->
+  <div class="panel penalty" id="penaltyPanel" style="display:none;">
+    <div class="panel-title">⚠ Penalty Zone</div>
+    <div class="penalty-warn">Quests were left incomplete. The System has issued a penalty. Clear it before EXP gains return to normal.</div>
+    <div class="quest-list" id="penaltyList"></div>
+  </div>
+
+  <div class="footer-row">
+    <button class="btn danger" id="resetBtn">Reset System</button>
+  </div>
+</div>
+
+<!-- LEVEL UP MODAL -->
+<div class="modal-overlay" id="levelUpOverlay">
+  <div class="modal">
+    <div class="tag">Notification</div>
+    <h2 id="levelUpTitle">LEVEL UP!</h2>
+    <p id="levelUpBody">You have reached a new level.</p>
+    <button class="btn" id="levelUpClose">Continue</button>
+  </div>
+</div>
+
+<!-- PENALTY MODAL -->
+<div class="modal-overlay" id="penaltyOverlay">
+  <div class="modal penalty-modal">
+    <div class="tag">Warning</div>
+    <h2>PENALTY ISSUED</h2>
+    <p id="penaltyBody">Incomplete quests detected. A penalty has been assigned.</p>
+    <button class="btn danger" id="penaltyClose">Accept</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const PENALTY_TASKS = [
+    "50 push-ups", "50 sit-ups", "50 squats", "3km run",
+    "10 min plank hold", "30 burpees", "No phone for 1 hour",
+    "Cold shower", "Read 10 pages", "Clean your space for 15 min"
+  ];
+
+  const defaultPlayer = {
+    name: "Player",
+    level: 1,
+    exp: 0,
+    expToNext: 100,
+    hp: 100,
+    maxHp: 100,
+    streak: 0,
+    cleared: 0,
+    penaltyActive: false
+  };
+
+  const MAX_GOALS = 5;
+
+  let player = {...defaultPlayer};
+  let quests = [];
+  let penalties = [];
+  let goals = []; // [{ id, text, createdAt }]
+  let editingGoalId = null;
+  let ready = false;
+
+  const $ = id => document.getElementById(id);
+
+  function rankForLevel(lvl){
+    if(lvl>=50) return "S";
+    if(lvl>=40) return "A";
+    if(lvl>=30) return "B";
+    if(lvl>=20) return "C";
+    if(lvl>=10) return "D";
+    return "E";
+  }
+
+  async function load(){
+    try{
+      const p = await window.storage.get('player', false);
+      if(p && p.value) player = JSON.parse(p.value);
+    }catch(e){ /* no existing data */ }
+    try{
+      const q = await window.storage.get('quests', false);
+      if(q && q.value) quests = JSON.parse(q.value);
+    }catch(e){ quests = []; }
+    try{
+      const pe = await window.storage.get('penalties', false);
+      if(pe && pe.value) penalties = JSON.parse(pe.value);
+    }catch(e){ penalties = []; }
+    try{
+      const gs = await window.storage.get('goals', false);
+      if(gs && gs.value) goals = JSON.parse(gs.value);
+    }catch(e){ goals = []; }
+    if(goals.length === 0){
+      // migrate legacy single-goal storage, if present
+      try{
+        const g = await window.storage.get('goal', false);
+        if(g && g.value){
+          const old = JSON.parse(g.value);
+          if(old && old.text){
+            goals = [{ id: 'g_' + Date.now(), text: old.text, createdAt: old.createdAt || Date.now() }];
+            await window.storage.set('goals', JSON.stringify(goals), false);
+          }
+        }
+      }catch(e){ /* nothing to migrate */ }
+    }
+    ready = true;
+    render();
+  }
+
+  async function saveGoals(){
+    try{ await window.storage.set('goals', JSON.stringify(goals), false); }catch(e){ console.error('save goals failed', e); }
+  }
+
+  async function save(){
+    try{ await window.storage.set('player', JSON.stringify(player), false); }catch(e){ console.error('save player failed', e); }
+    try{ await window.storage.set('quests', JSON.stringify(quests), false); }catch(e){ console.error('save quests failed', e); }
+    try{ await window.storage.set('penalties', JSON.stringify(penalties), false); }catch(e){ console.error('save penalties failed', e); }
+  }
+
+  function escapeAttr(s){
+    return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderGoals(){
+    const container = $('goalsContainer');
+    container.innerHTML = '';
+    if(goals.length === 0){
+      container.innerHTML = '<div class="empty-note">No main quests set. Add one below — up to 5.</div>';
+    } else {
+      goals.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'goal-card';
+        if(editingGoalId === g.id){
+          card.innerHTML = `
+            <div class="add-quest" style="margin:0;">
+              <input type="text" class="qname-input goal-edit-input" data-id="${g.id}" value="${escapeAttr(g.text)}" maxlength="120">
+              <button class="btn gold goal-save-btn" data-id="${g.id}">Save</button>
+              <button class="btn goal-cancel-btn" data-id="${g.id}">Cancel</button>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="goal-text">${escapeHtml(g.text)}</div>
+            <div class="goal-actions">
+              <button class="btn gold goal-generate-btn" data-id="${g.id}">✦ Suggest Quests</button>
+              <button class="btn goal-edit-btn" data-id="${g.id}">Edit</button>
+              <button class="btn danger goal-delete-btn" data-id="${g.id}">Delete</button>
+            </div>
+            <div class="goal-error" id="goalError-${g.id}" style="display:none;"></div>
+          `;
+        }
+        container.appendChild(card);
+      });
+    }
+    const atLimit = goals.length >= MAX_GOALS;
+    $('goalInputRow').style.display = atLimit ? 'none' : 'flex';
+    $('goalLimitNote').style.display = atLimit ? 'block' : 'none';
+  }
+
+  function render(){
+    if(!ready) return;
+    renderGoals();
+    $('playerName').textContent = player.name;
+    $('playerSub').textContent = `Level ${player.level} · ${rankForLevel(player.level)}-Rank Hunter`;
+    $('rankBadge').textContent = rankForLevel(player.level);
+    $('expText').textContent = `${player.exp} / ${player.expToNext}`;
+    $('expBar').style.width = Math.min(100, (player.exp/player.expToNext)*100) + '%';
+    $('hpText').textContent = `${player.hp} / ${player.maxHp}`;
+    $('hpBar').style.width = Math.max(0,(player.hp/player.maxHp)*100) + '%';
+    $('statLevel').textContent = player.level;
+    $('statStreak').textContent = player.streak;
+    $('statCleared').textContent = player.cleared;
+
+    // quest list
+    const ql = $('questList');
+    ql.innerHTML = '';
+    if(quests.length === 0){
+      ql.innerHTML = '<div class="empty-note">No quests logged. Add one below to begin.</div>';
+    } else {
+      quests.forEach(q => {
+        const row = document.createElement('div');
+        row.className = 'quest' + (q.completed ? ' done' : '');
+        row.innerHTML = `
+          <div class="check ${q.completed?'checked':''}" data-id="${q.id}"></div>
+          <div class="qname">${escapeHtml(q.name)}</div>
+          <div class="quest-meta">
+            ${q.minutes ? `<span class="qtime">${formatMinutes(q.minutes)}</span>` : ''}
+            <span class="qexp">+${q.exp} EXP</span>
+          </div>
+          <button class="qdel" data-id="${q.id}">✕</button>
+        `;
+        ql.appendChild(row);
+      });
+    }
+
+    const totalMinutes = quests.filter(q=>!q.completed).reduce((sum,q)=> sum + (q.minutes || 0), 0);
+    const timeSummary = $('timeSummary');
+    if(totalMinutes > 0){
+      timeSummary.style.display = 'block';
+      $('timeSummaryVal').textContent = formatMinutes(totalMinutes);
+    } else {
+      timeSummary.style.display = 'none';
+    }
+
+    // penalty panel
+    const pp = $('penaltyPanel');
+    if(player.penaltyActive && penalties.length > 0){
+      pp.style.display = 'block';
+      const pl = $('penaltyList');
+      pl.innerHTML = '';
+      penalties.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'quest' + (p.completed ? ' done' : '');
+        row.innerHTML = `
+          <div class="check ${p.completed?'checked':''}" data-pid="${p.id}"></div>
+          <div class="qname">${escapeHtml(p.name)}</div>
+          <div class="qexp" style="color:var(--red)">PENALTY</div>
+        `;
+        pl.appendChild(row);
+      });
+    } else {
+      pp.style.display = 'none';
+    }
+  }
+
+  function escapeHtml(s){
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function formatMinutes(mins){
+    mins = Math.round(mins);
+    if(mins < 60) return `${mins}m`;
+    const h = Math.floor(mins/60);
+    const m = mins % 60;
+    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  }
+
+  function checkLevelUp(){
+    let leveledUp = false;
+    let newRank = null;
+    const startRank = rankForLevel(player.level);
+    while(player.exp >= player.expToNext){
+      player.exp -= player.expToNext;
+      player.level += 1;
+      player.expToNext = Math.floor(player.expToNext * 1.22);
+      player.maxHp += 10;
+      player.hp = player.maxHp;
+      leveledUp = true;
+    }
+    const endRank = rankForLevel(player.level);
+    if(leveledUp){
+      $('levelUpTitle').textContent = 'LEVEL UP!';
+      $('levelUpBody').textContent = endRank !== startRank
+        ? `You have reached Level ${player.level}. Your rank has risen to ${endRank}-Rank.`
+        : `You have reached Level ${player.level}. HP fully restored.`;
+      showModal('levelUpOverlay');
+    }
+  }
+
+  function showModal(id){ $(id).classList.add('show'); }
+  function hideModal(id){ $(id).classList.remove('show'); }
+
+  function addQuest(){
+    const nameInput = $('newQuestName');
+    const expInput = $('newQuestExp');
+    const timeInput = $('newQuestTime');
+    const name = nameInput.value.trim();
+    let exp = parseInt(expInput.value, 10);
+    let minutes = parseInt(timeInput.value, 10);
+    if(!name) return;
+    if(isNaN(exp) || exp <= 0) exp = 10;
+    exp = Math.min(exp, 500);
+    if(isNaN(minutes) || minutes <= 0) minutes = 0;
+    minutes = Math.min(minutes, 600);
+    quests.push({ id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2,7), name, exp, minutes, completed:false });
+    nameInput.value = '';
+    expInput.value = 10;
+    timeInput.value = '';
+    save(); render();
+  }
+
+  function toggleQuest(id){
+    const q = quests.find(q=>q.id===id);
+    if(!q) return;
+    q.completed = !q.completed;
+    if(q.completed){
+      const mult = player.penaltyActive ? 0.5 : 1;
+      player.exp += Math.round(q.exp * mult);
+      player.cleared += 1;
+      checkLevelUp();
+    } else {
+      const mult = player.penaltyActive ? 0.5 : 1;
+      player.exp -= Math.round(q.exp * mult);
+      if(player.exp < 0) player.exp = 0;
+      player.cleared = Math.max(0, player.cleared - 1);
+    }
+    save(); render();
+  }
+
+  function deleteQuest(id){
+    quests = quests.filter(q=>q.id!==id);
+    save(); render();
+  }
+
+  function togglePenalty(id){
+    const p = penalties.find(p=>p.id===id);
+    if(!p) return;
+    p.completed = !p.completed;
+    if(p.completed){
+      player.hp = Math.min(player.maxHp, player.hp + 10);
+    } else {
+      player.hp = Math.max(0, player.hp - 10);
+    }
+    if(penalties.every(p=>p.completed)){
+      player.penaltyActive = false;
+      penalties = [];
+    }
+    save(); render();
+  }
+
+  function endDay(){
+    const incomplete = quests.filter(q=>!q.completed);
+    if(incomplete.length > 0){
+      const hpLoss = Math.min(40, incomplete.length * 10);
+      player.hp = Math.max(0, player.hp - hpLoss);
+      player.streak = 0;
+      player.penaltyActive = true;
+
+      const shuffled = [...PENALTY_TASKS].sort(()=>Math.random()-0.5);
+      const count = Math.min(3, Math.max(1, incomplete.length));
+      const newPenalties = shuffled.slice(0, count).map(name => ({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+        name, completed:false
+      }));
+      penalties = [...penalties, ...newPenalties];
+
+      $('penaltyBody').textContent = `${incomplete.length} quest${incomplete.length>1?'s were':' was'} left incomplete. You lost ${hpLoss} HP. Complete the assigned penalty to restore full EXP gains.`;
+      showModal('penaltyOverlay');
+    } else if(quests.length > 0) {
+      player.streak += 1;
+    }
+    // reset today's quests for a new day
+    quests = [];
+    save(); render();
+  }
+
+  function addGoal(){
+    const input = $('goalInput');
+    const text = input.value.trim();
+    if(!text || goals.length >= MAX_GOALS) return;
+    goals.push({ id: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2,7), text, createdAt: Date.now() });
+    input.value = '';
+    saveGoals(); render();
+  }
+
+  function editGoalStart(id){
+    editingGoalId = id;
+    render();
+  }
+
+  function editGoalCancel(){
+    editingGoalId = null;
+    render();
+  }
+
+  function editGoalSave(id){
+    const input = document.querySelector(`.goal-edit-input[data-id="${id}"]`);
+    if(!input) return;
+    const text = input.value.trim();
+    if(!text){
+      goals = goals.filter(g => g.id !== id);
+    } else {
+      const g = goals.find(g => g.id === id);
+      if(g) g.text = text;
+    }
+    editingGoalId = null;
+    saveGoals(); render();
+  }
+
+  function deleteGoal(id){
+    if(!confirm('Delete this main quest?')) return;
+    goals = goals.filter(g => g.id !== id);
+    saveGoals(); render();
+  }
+
+  async function generateDailyQuests(goalId){
+    const g = goals.find(g => g.id === goalId);
+    if(!g) return;
+    const btn = document.querySelector(`.goal-generate-btn[data-id="${goalId}"]`);
+    const errBox = $(`goalError-${goalId}`);
+    const originalLabel = btn ? btn.textContent : '';
+    if(btn){ btn.disabled = true; btn.textContent = 'Consulting The System...'; }
+    if(errBox) errBox.style.display = 'none';
+
+    try{
+      const existingNames = quests.map(q => q.name).join(', ') || 'none yet';
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          system: "You are 'The System' from Solo Leveling, an AI game-master that assigns daily quests to a hunter pursuing a long-term goal. Given the hunter's goal and quests already planned for today, generate exactly 4 new, concrete, achievable daily quest tasks that make real progress toward the goal today. Tasks must be specific and actionable (never vague like 'work on goal'), completable within one day, and varied in difficulty. Respond with ONLY a raw JSON array, no markdown code fences, no preamble, no commentary. Each array item must be exactly: {\"name\": string (max 9 words, imperative quest-like phrasing), \"exp\": integer between 10 and 60 scaled to difficulty, \"minutes\": integer estimate of realistic focused time needed to complete the task, between 5 and 180}.",
+          messages: [
+            { role: "user", content: `Long-term goal: "${g.text}"\nQuests already planned for today: ${existingNames}\nGenerate 4 new daily quests. Do not duplicate the ones already planned.` }
+          ]
+        })
+      });
+      const data = await response.json();
+      const textBlocks = (data.content || [])
+        .filter(b => b.type === 'text')
+        .map(b => b.text)
+        .join('\n');
+      const clean = textBlocks.replace(/```json|```/g, '').trim();
+      const suggestions = JSON.parse(clean);
+      if(!Array.isArray(suggestions) || suggestions.length === 0) throw new Error('No suggestions returned');
+
+      suggestions.forEach(s => {
+        if(!s || !s.name) return;
+        let exp = parseInt(s.exp, 10);
+        if(isNaN(exp) || exp <= 0) exp = 20;
+        exp = Math.min(200, exp);
+        let minutes = parseInt(s.minutes, 10);
+        if(isNaN(minutes) || minutes <= 0) minutes = 0;
+        minutes = Math.min(600, minutes);
+        quests.push({
+          id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+          name: String(s.name).slice(0, 90),
+          exp,
+          minutes,
+          completed: false
+        });
+      });
+      save(); render();
+    }catch(e){
+      console.error('quest generation failed', e);
+      const box = $(`goalError-${goalId}`);
+      if(box){ box.textContent = 'The System could not reach the Gate. Please try again.'; box.style.display = 'block'; }
+    }finally{
+      const btnAgain = document.querySelector(`.goal-generate-btn[data-id="${goalId}"]`);
+      if(btnAgain){ btnAgain.disabled = false; btnAgain.textContent = originalLabel; }
+    }
+  }
+
+  function resetSystem(){
+    if(!confirm('This will wipe your Hunter profile, quests, and penalties. Continue?')) return;
+    player = {...defaultPlayer};
+    quests = [];
+    penalties = [];
+    goals = [];
+    editingGoalId = null;
+    save(); saveGoals(); render();
+  }
+
+  // event delegation
+  document.addEventListener('click', (e) => {
+    const check = e.target.closest('.check[data-id]');
+    if(check){ toggleQuest(check.dataset.id); return; }
+    const pcheck = e.target.closest('.check[data-pid]');
+    if(pcheck){ togglePenalty(pcheck.dataset.pid); return; }
+    const del = e.target.closest('.qdel[data-id]');
+    if(del){ deleteQuest(del.dataset.id); return; }
+    const genBtn = e.target.closest('.goal-generate-btn[data-id]');
+    if(genBtn){ generateDailyQuests(genBtn.dataset.id); return; }
+    const editBtn = e.target.closest('.goal-edit-btn[data-id]');
+    if(editBtn){ editGoalStart(editBtn.dataset.id); return; }
+    const delGoalBtn = e.target.closest('.goal-delete-btn[data-id]');
+    if(delGoalBtn){ deleteGoal(delGoalBtn.dataset.id); return; }
+    const saveGoalBtn = e.target.closest('.goal-save-btn[data-id]');
+    if(saveGoalBtn){ editGoalSave(saveGoalBtn.dataset.id); return; }
+    const cancelGoalBtn = e.target.closest('.goal-cancel-btn[data-id]');
+    if(cancelGoalBtn){ editGoalCancel(); return; }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key !== 'Enter') return;
+    const editInput = e.target.closest('.goal-edit-input[data-id]');
+    if(editInput){ editGoalSave(editInput.dataset.id); }
+  });
+
+  $('saveGoalBtn').addEventListener('click', addGoal);
+  $('goalInput').addEventListener('keydown', e => { if(e.key==='Enter') addGoal(); });
+  $('addQuestBtn').addEventListener('click', addQuest);
+  $('newQuestName').addEventListener('keydown', e => { if(e.key==='Enter') addQuest(); });
+  $('newQuestTime').addEventListener('keydown', e => { if(e.key==='Enter') addQuest(); });
+  $('endDayBtn').addEventListener('click', endDay);
+  $('resetBtn').addEventListener('click', resetSystem);
+  $('levelUpClose').addEventListener('click', () => hideModal('levelUpOverlay'));
+  $('penaltyClose').addEventListener('click', () => hideModal('penaltyOverlay'));
+
+  load();
+})();
+</script>
+</body>
+</html>
